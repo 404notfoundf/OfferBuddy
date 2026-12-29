@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: 404notfoundf/TayamaAgent
-          ref: 20da3b9ea3dca223081270b284de8d43a78636bf
+          ref: f376c0fb49f5e7e7f2f2f92c3bfd2defa8d12576
           fetch-depth: 0
           persist-credentials: false
 
@@ -80,7 +80,7 @@ jobs:
 
       - name: Start Tayama CI admission
         id: tayama
-        uses: 404notfoundf/TayamaAgent/.github/actions/tayama-ci@20da3b9ea3dca223081270b284de8d43a78636bf
+        uses: 404notfoundf/TayamaAgent/.github/actions/tayama-ci@f376c0fb49f5e7e7f2f2f92c3bfd2defa8d12576
         with:
           operation: admission
           version: "0.1.4-validation"
