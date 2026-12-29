@@ -1,0 +1,20 @@
+baseline: default_branch
+branch_policy: prompt
+timeouts:
+  gate_seconds: 300
+  run_seconds: 600
+commands:
+  lint: "python -m compileall -q backend/app backend/scripts"
+gates:
+  - id: scope
+    modes: [admission]
+    runner: script
+    required: true
+  - id: lint
+    modes: [admission]
+    runner: script
+    required: true
+  - id: review
+    modes: [admission]
+    runner: skill
+    required: true
