@@ -12,8 +12,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  candidate:
+    name: Build exact Tayama candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out Tayama candidate
+        uses: actions/checkout@v4
+        with:
+          repository: 404notfoundf/TayamaAgent
+          ref: 20da3b9ea3dca223081270b284de8d43a78636bf
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+          cache-dependency-path: |
+            platform/go.sum
+            diagnose-agent/go.sum
+            gate-agent/go.sum
+
+      - name: Build verified Linux archive
+        env:
+          VERSION: 0.1.4-validation
+          OUTPUT_DIR: ${{ runner.temp }}/tayama-dist
+          TARGETS: linux/amd64
+          BUILD_VCS: "true"
+        run: ./scripts/package.sh
+
+      - name: Upload verified Linux archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: tayama-candidate-0.1.4-validation
+          path: ${{ runner.temp }}/tayama-dist/
+          if-no-files-found: error
+          retention-days: 1
+
   admission:
     name: Admission ready for Agent review
+    needs: candidate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -23,12 +62,29 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Download exact Tayama candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: tayama-candidate-0.1.4-validation
+          path: ${{ runner.temp }}/tayama-dist
+
+      - name: Install bubblewrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          if [[ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+
       - name: Start Tayama CI admission
         id: tayama
-        uses: 404notfoundf/TayamaAgent/.github/actions/tayama-ci@v0.1.3
+        uses: 404notfoundf/TayamaAgent/.github/actions/tayama-ci@20da3b9ea3dca223081270b284de8d43a78636bf
         with:
           operation: admission
-          version: "0.1.3"
+          version: "0.1.4-validation"
+          archive-path: ${{ runner.temp }}/tayama-dist/tayama-agent-0.1.4-validation-linux-amd64.tar.gz
           repo-root: .
           task: ${{ github.event.pull_request.title }}
           reference: ${{ github.event.pull_request.number }}
