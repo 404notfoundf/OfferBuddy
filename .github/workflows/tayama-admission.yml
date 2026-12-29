@@ -40,7 +40,7 @@ jobs:
           OUTPUT_DIR: ${{ runner.temp }}/tayama-dist
           TARGETS: linux/amd64
           BUILD_VCS: "true"
-        run: ./scripts/package.sh
+        run: bash ./scripts/package.sh
 
       - name: Upload verified Linux archive
         uses: actions/upload-artifact@v4
