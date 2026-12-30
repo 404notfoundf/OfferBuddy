@@ -5,6 +5,7 @@ timeouts:
   run_seconds: 600
 commands:
   lint: "python -m compileall -q backend/app backend/scripts"
+  test: "python -m compileall -q backend/app backend/scripts"
 gates:
   - id: scope
     modes: [admission]
@@ -17,4 +18,12 @@ gates:
   - id: review
     modes: [admission]
     runner: skill
+    required: true
+  - id: unit-test
+    modes: [admission, release]
+    runner: script
+    required: true
+  - id: human-signoff
+    modes: [release]
+    runner: human
     required: true
