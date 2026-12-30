@@ -22,6 +22,8 @@ class TayamaAdmissionContractTest(unittest.TestCase):
 
     def test_tayama_source_action_and_artifact_contract_are_pinned(self):
         text = WORKFLOW.read_text(encoding="utf-8").replace("\r\n", "\n")
+        version = "0.1.4-validation"
+        candidate = f"tayama-candidate-{version}"
 
         self.assertIn("repository: 404notfoundf/TayamaAgent", text)
         self.assertIn(f"ref: {TAYAMA_COMMIT}", text)
@@ -32,6 +34,15 @@ class TayamaAdmissionContractTest(unittest.TestCase):
         self.assertIn("operation: admission", text)
         self.assertIn(
             "artifact-name: tayama-admission-${{ github.run_id }}-${{ github.run_attempt }}",
+            text,
+        )
+        self.assertEqual(text.count(f"name: {candidate}"), 2)
+        self.assertIn("overwrite: true", text)
+        self.assertIn("if-no-files-found: error", text)
+        self.assertEqual(text.count(f"VERSION: {version}"), 1)
+        self.assertIn(f'version: "{version}"', text)
+        self.assertIn(
+            f"archive-path: ${{{{ runner.temp }}}}/tayama-dist/tayama-agent-{version}-linux-amd64.tar.gz",
             text,
         )
 

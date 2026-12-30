@@ -47,6 +47,7 @@ jobs:
         with:
           name: tayama-candidate-0.1.4-validation
           path: ${{ runner.temp }}/tayama-dist/
+          overwrite: true
           if-no-files-found: error
           retention-days: 1
 
