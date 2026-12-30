@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: 404notfoundf/TayamaAgent
-          ref: 8c0351056771ae5dff4d1d72b5e00cbb771dbd7d
+          ref: 76e097d6f66d013cbb8f06fc5ecc3792884b6701
           fetch-depth: 0
           persist-credentials: false
 
@@ -81,7 +81,7 @@ jobs:
 
       - name: Start Tayama CI admission
         id: tayama
-        uses: 404notfoundf/TayamaAgent/.github/actions/tayama-ci@8c0351056771ae5dff4d1d72b5e00cbb771dbd7d
+        uses: 404notfoundf/TayamaAgent/.github/actions/tayama-ci@76e097d6f66d013cbb8f06fc5ecc3792884b6701
         with:
           operation: admission
           version: "0.1.4-validation"
@@ -89,7 +89,8 @@ jobs:
           repo-root: .
           task: ${{ github.event.pull_request.title }}
           reference: ${{ github.event.pull_request.number }}
-          baseline: origin/${{ github.event.pull_request.base.ref }}
+          baseline: ${{ github.event.pull_request.base.sha }}
+          registry-ref: ${{ github.event.pull_request.base.sha }}
           timeout-seconds: 900
           artifact-name: tayama-admission-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: ${{ vars.TAYAMA_ARTIFACT_RETENTION_DAYS || '30' }}

@@ -5,7 +5,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "tayama-admission.yml"
 REGISTRY = ROOT / "gates" / "registry.yml"
-TAYAMA_COMMIT = "8c0351056771ae5dff4d1d72b5e00cbb771dbd7d"
+TAYAMA_COMMIT = "76e097d6f66d013cbb8f06fc5ecc3792884b6701"
 
 
 class TayamaAdmissionContractTest(unittest.TestCase):
@@ -32,6 +32,14 @@ class TayamaAdmissionContractTest(unittest.TestCase):
             text,
         )
         self.assertIn("operation: admission", text)
+        self.assertIn(
+            "baseline: ${{ github.event.pull_request.base.sha }}",
+            text,
+        )
+        self.assertIn(
+            "registry-ref: ${{ github.event.pull_request.base.sha }}",
+            text,
+        )
         self.assertIn(
             "artifact-name: tayama-admission-${{ github.run_id }}-${{ github.run_attempt }}",
             text,
